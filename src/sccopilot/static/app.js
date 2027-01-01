@@ -322,7 +322,11 @@ const confirmText = (d, changed) =>
 const cache = new Map(); // marker rows, by cluster composition and term
 async function markerRows(c, id) {
   const key = `${c.name}|${c.cells}|${S.clusters.length}|${id}`;
-  if (!cache.has(key)) cache.set(key, api(`/api/markers?${new URLSearchParams({ cluster: c.name, id })}`));
+  if (!cache.has(key)) {
+    const rows = api(`/api/markers?${new URLSearchParams({ cluster: c.name, id })}`);
+    rows.catch(() => cache.delete(key)); // a failed request is asked again next time
+    cache.set(key, rows);
+  }
   return cache.get(key);
 }
 
@@ -386,7 +390,7 @@ function renderHits() {
   const box = $("#hits");
   box.hidden = !ui.hits;
   box.innerHTML = !ui.hits ? "" : ui.hits.length
-    ? ui.hits.map((h, i) => `<button type="button" class="${i === ui.hit ? "on" : ""}" data-id="${h.id}" data-name="${esc(h.name)}"><span>${esc(h.name)}</span><small>${h.id}</small></button>`).join("")
+    ? ui.hits.map((h, i) => `<button type="button" class="${i === ui.hit ? "on" : ""}" data-id="${esc(h.id)}" data-name="${esc(h.name)}"><span>${esc(h.name)}</span><small>${esc(h.id)}</small></button>`).join("")
     : "<p>No cell type matches. Try a broader word.</p>";
 }
 
@@ -488,7 +492,8 @@ document.addEventListener("keydown", (ev) => {
   }
   if (t.id === "gene" && ev.key === "Enter") return showGene(t.value);
   if (t.id === "name" && ev.key === "Enter") return confirm();
-  if (t.closest("input, textarea, select, dialog") || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+  // A chosen candidate keeps the focus, so Enter there confirms it too.
+  if (t.closest("input:not([type=radio]), textarea, select, dialog") || ev.metaKey || ev.ctrlKey || ev.altKey) return;
   if (ev.key === "j") step(1);
   else if (ev.key === "k") step(-1);
   else if (ev.key === "Enter" && !t.closest("button")) confirm();
