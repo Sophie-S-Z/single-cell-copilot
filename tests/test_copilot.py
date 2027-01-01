@@ -245,3 +245,47 @@ def test_the_screen_and_the_export_name_each_check_the_same_way():
     js = (Path(export.__file__).parent / "static" / "app.js").read_text()
     for key, name in export.STATUS.items():
         assert f'{key}: {{ name: "{name}"' in js
+
+
+def test_greek_letters_in_a_label_are_kept():
+    assert onto.name(onto.match("γδ T cells")) == "gamma-delta T cell"
+    assert onto.name(onto.match("αβ T cell")) == "alpha-beta T cell"
+
+
+def test_methods_text_counts_the_labels_with_a_term(tmp_path):
+    s = Session(load(make(tmp_path, ["mystery", "T cell", "monocyte", "hepatocyte"]), labels="label"))
+    assert export.methods(s).endswith("3 of 4 labels map to Cell Ontology terms.")
+
+
+def test_the_log_records_every_limit(tmp_path):
+    s = Session(load(make(tmp_path)))
+    (tmp_path / "t.csv").write_text("x")
+    limits = export.log(s, tmp_path / "t.csv")["limits"]
+    for module in (ev, onto):
+        assert {k for k, v in vars(module).items() if k.isupper() and isinstance(v, (int, float))} <= set(limits)
+
+
+def test_a_busy_port_gives_a_plain_message(tmp_path):
+    import socket
+
+    with socket.socket() as busy:
+        busy.bind(("127.0.0.1", 0))
+        busy.listen()
+        with pytest.raises(SystemExit, match="Could not open port"):
+            cli.main(["review", str(make(tmp_path)), "--port", str(busy.getsockname()[1]), "--no-browser"])
+
+
+def test_too_many_leiden_clusters_name_the_resolution(tmp_path):
+    a = ad.read_h5ad(make(tmp_path))
+    del a.obs["leiden"]
+    a.write_h5ad(tmp_path / "plain.h5ad")
+    with pytest.raises(ValueError, match="lower --resolution"):
+        load(tmp_path / "plain.h5ad", resolution=1000)
+
+
+def test_cluster_names_with_any_digits_sort(tmp_path):
+    path = make(tmp_path)
+    a = ad.read_h5ad(path)
+    a.obs["leiden"] = a.obs["leiden"].map({"0": "c1²", "1": "c10", "2": "c9", "3": "x"})
+    a.write_h5ad(path)
+    assert load(path).clusters == ["c1²", "c9", "c10", "x"]

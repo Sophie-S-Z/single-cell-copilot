@@ -104,7 +104,8 @@ def methods(s: Session) -> str:
     )
     if s.parent:
         text += f" {len(s.parent)} mixed cluster{'s were' if len(s.parent) > 1 else ' was'} split by marker expression."
-    return text + " Labels map to Cell Ontology terms."
+    mapped = sum(bool(x["id"]) for x in s.decisions.values())
+    return text + f" {mapped} of {n} labels map to Cell Ontology terms."
 
 
 def log(s: Session, table: Path) -> dict:
@@ -119,7 +120,10 @@ def log(s: Session, table: Path) -> dict:
         "tissue": d.tissue,
         "settings": d.settings,
         "reference": onto.markers()["source"],
-        "limits": {k: getattr(ev, k) for k in ("GAP", "WEAK", "TIE", "SECOND", "SECOND_CELLS", "MIN_GENES")},
+        "limits": {
+            k: getattr(ev, k) for k in ("GAP", "WEAK", "TIE", "CLOSE", "SECOND", "SECOND_CELLS", "MIN_GENES", "MODULE")
+        }
+        | {k: getattr(onto, k) for k in ("SPECIFIC", "ROOT")},
         "packages": {p: version(p) for p in ("scanpy", "anndata", "numpy", "scipy")},
         "splits": s.parent,
         "clusters": [

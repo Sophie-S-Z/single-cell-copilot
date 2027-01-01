@@ -26,7 +26,11 @@ def review(args) -> None:
     from .server import serve
 
     print(f"Reading {Path(args.file).name}…", flush=True)
-    httpd = serve(_session(args), _out(args, Path(args.file)), args.port)
+    session = _session(args)
+    try:
+        httpd = serve(session, _out(args, Path(args.file)), args.port)
+    except OSError as e:
+        sys.exit(f"sc-copilot: Could not open port {args.port}: {e.strerror}. Leave out --port to pick a free one.")
     url = f"http://127.0.0.1:{httpd.server_address[1]}/"
     print(f"Review open at {url}\nPress Ctrl+C to stop.", flush=True)
     if not args.no_browser:

@@ -68,8 +68,11 @@ def related(a: str, b: str) -> bool:
     return same_line(a, b) or common([a, b]) is not None
 
 
+_GREEK = str.maketrans({"α": " alpha ", "β": " beta ", "γ": " gamma ", "δ": " delta "})
+
+
 def _norm(s: str) -> str:
-    s = re.sub(r"[^a-z0-9+]+", " ", s.lower().replace("+", "+ "))
+    s = re.sub(r"[^a-z0-9+]+", " ", s.lower().translate(_GREEK).replace("+", "+ "))
     return " ".join(w[:-1] if len(w) > 3 and w.endswith("s") and not w.endswith("ss") else w for w in s.split())
 
 

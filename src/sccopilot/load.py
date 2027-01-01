@@ -180,12 +180,14 @@ def load(
     if not np.isfinite(xy).all():
         xy = np.nan_to_num(xy, nan=float(np.nanmedian(xy)))
 
-    names = sorted(series.unique(), key=lambda s: [int(t) if t.isdigit() else t for t in re.split(r"(\d+)", s)])
+    names = sorted(series.unique(), key=lambda s: [int(t) if i % 2 else t for i, t in enumerate(re.split(r"(\d+)", s))])
     codes = pd.Categorical(series, categories=names).codes.astype(np.int64)
     if len(names) < 2:
         raise ValueError("The check compares clusters, so it needs two or more.")
-    if len(names) > 200:
+    if len(names) > 200 and group:
         raise ValueError(f"obs['{group}'] has {len(names)} groups. Give the cluster column with --clusters.")
+    if len(names) > 200:
+        raise ValueError(f"Leiden found {len(names)} clusters. Use a lower --resolution.")
     start: list[str | None] = [None] * len(names)
     if labels:
         text = np.array([None if pd.isna(x) else str(x) for x in a.obs[labels]], dtype=object)  # None: no label
