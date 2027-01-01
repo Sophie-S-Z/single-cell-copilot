@@ -58,9 +58,11 @@ MIN_CELLS = 20
 
 def one(job: tuple[str, Path]) -> dict:
     name, path = job
-    s = Session(load(path, labels="cell_type_ontology_term_id"))
+    # Group by the labels even when the file also has a cluster column that nests them.
+    s = Session(load(path, clusters="cell_type_ontology_term_id", labels="cell_type_ontology_term_id"))
     sizes = np.bincount(s.codes)
     ks = [k for k, c in enumerate(s.clusters) if sizes[k] >= MIN_CELLS and c in onto.terms()]
+    assert ks, f"{name}: no cluster is a Cell Ontology term"
     judge = lambda k, cl: ev.verdict(s.S[k], s.ref, s.types, cl, None)["status"]  # noqa: E731
     out = {"name": name, "species": s.data.species, "clusters": len(ks), "status": Counter(), "flagged": []}
     out |= {"far": 0, "far_n": 0, "near": 0, "near_n": 0, "proposal": 0, "mixed": sum(x is not None for x in s.second)}
