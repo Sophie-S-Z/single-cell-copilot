@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>single-cell-copilot</title>
+  <link rel="icon" href="favicon.svg">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="bar">
+    <div>
+      <h1 id="file-name">Loading…</h1>
+      <p id="file-meta" class="meta"></p>
+    </div>
+    <div class="actions">
+      <label class="tissue">Propose types from <select id="tissue"></select></label>
+      <button id="btn-advice" class="quiet" type="button">Second opinion</button>
+      <button id="btn-export" class="primary" type="button">Export</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <nav id="queue" class="queue" aria-label="Clusters"></nav>
+
+    <section class="stage" aria-label="Cells">
+      <div class="toolbar">
+        <div class="seg" role="radiogroup" aria-label="Color the map by">
+          <button data-mode="check" type="button" role="radio">Check</button>
+          <button data-mode="gene" type="button" role="radio">Gene</button>
+        </div>
+        <input id="gene" list="genes" placeholder="Gene, for example CD3D" aria-label="Gene" autocomplete="off" spellcheck="false">
+        <datalist id="genes"></datalist>
+        <div id="legend" class="legend"></div>
+      </div>
+      <div class="map">
+        <canvas id="map" aria-label="Map of the cells. Click a cell to open its cluster."></canvas>
+        <div id="tip" class="tip" hidden></div>
+      </div>
+      <div id="evidence" class="evidence"></div>
+    </section>
+
+    <aside id="panel" class="panel" aria-label="Decision"></aside>
+  </main>
+
+  <dialog id="dialog"></dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>

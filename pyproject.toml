@@ -1,0 +1,48 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "single-cell-copilot"
+version = "0.1.0"
+description = "Check cell type labels against your own cells, settle the contested clusters, export with a full record."
+readme = "README.md"
+license = "PolyForm-Noncommercial-1.0.0"
+requires-python = ">=3.10"
+authors = [{ name = "Sophie Zhang" }]
+keywords = ["single-cell", "scRNA-seq", "cell type annotation", "scanpy", "Cell Ontology"]
+classifiers = [
+  "Intended Audience :: Science/Research",
+  "Topic :: Scientific/Engineering :: Bio-Informatics",
+  "Programming Language :: Python :: 3",
+]
+dependencies = [
+  "scanpy>=1.10",
+  "anndata>=0.10",
+  "igraph>=0.10.8",
+  "leidenalg>=0.10",
+  "matplotlib>=3.8",
+]
+
+[project.optional-dependencies]
+advisor = ["anthropic>=0.108", "pydantic>=2"]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+sc-copilot = "sccopilot.cli:main"
+
+[project.urls]
+Source = "https://github.com/Sophie-S-Z/single-cell-copilot"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sccopilot"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
