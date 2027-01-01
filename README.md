@@ -64,7 +64,7 @@ sc-copilot replay liver.h5ad liver_sc-copilot/liver_log.json
 | File | Contents |
 | --- | --- |
 | `*_labelled.h5ad` | Your object with new `obs` columns. The names follow the [Cell Annotation Platform schema](https://github.com/cellannotation/cell-annotation-schema/blob/main/docs/cap_anndata_schema.md): label, Cell Ontology term, rationale, marker evidence |
-| `*_cells.csv` | Barcode, cluster, label, term and check for each cell |
+| `*_cells.csv` | Barcode, cluster, label, term, check and whether a person reviewed it, for each cell |
 | `*_report.html` | Map, evidence for each cluster, your notes and a methods paragraph |
 | `*_log.json` | Every decision, the scores, the limits, the input fingerprint and the package versions |
 
@@ -78,7 +78,7 @@ obj <- AddMetaData(obj, read.csv("liver_cells.csv", row.names = 1))
 
 ## How the check works
 
-**Reference.** Marker genes come from [CellGuide](https://cellxgene.cziscience.com/cellguide) of CZ CELLxGENE: 1,029 human and 696 mouse cell types, 25 genes each. A gene that marks few cell types weighs more. The package holds the lists (240 kB), and `scripts/build_reference.py` refreshes them.
+**Reference.** Marker genes come from [CellGuide](https://cellxgene.cziscience.com/cellguide) of CZ CELLxGENE: 1,029 human and 696 mouse cell types, up to 25 genes each. A gene that marks few cell types weighs more. The package holds the lists (240 kB), and `scripts/build_reference.py` refreshes them.
 
 **Score.** For each cluster and cell type, the score is the weighted mean of how far each marker rises above its average over all clusters, relative to its highest cluster. A clear match scores about 0.5 to 0.7.
 
@@ -92,7 +92,7 @@ obj <- AddMetaData(obj, read.csv("liver_cells.csv", row.names = 1))
 | Weak match | No cell type scores above 0.3 |
 | No matching term, Not checked | The label has no Cell Ontology term, or the reference has no markers for it |
 
-All limits are in [`evidence.py`](src/sccopilot/evidence.py), and each log records them.
+The limits are in [`evidence.py`](src/sccopilot/evidence.py) and [`ontology.py`](src/sccopilot/ontology.py), and each log records them.
 
 ## How well it works
 
